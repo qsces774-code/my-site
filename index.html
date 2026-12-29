@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="可米理財">
+<title>可米理財小管家</title>
+<meta name="claude:search" content="手機版記帳與理財網頁 App，暖橘色風格。可用日幣或台幣記帳、管理日常與娛樂預算、試算發薪分配，並記錄台日代購帳款。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff4e6;--card:#fff;--ink:#4a2c17;--sub:#8a6a52;--or:#c95a12;--hero:#e8742c;--line:#f3d9bd;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#241811;--card:#33231a;--ink:#fbe9d8;--sub:#c5a78f;--or:#ff9a52;--hero:#a94d14;--line:#523826;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#241811;--card:#33231a;--ink:#fbe9d8;--sub:#c5a78f;--or:#ff9a52;--hero:#a94d14;--line:#523826;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 "Zen Maru Gothic",system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:12px 12px 90px}
+h1{font-size:18px;margin:0}h2{font-size:16px;margin:18px 0 6px}
+.top,.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.row{padding:8px 0;border-bottom:1px solid var(--line)}
+.row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.hero{background:var(--hero);color:#fff;border-radius:24px 24px 8px 8px;padding:18px;margin-top:10px}
+.hero b{display:block;font-size:38px;line-height:1.2}
+.bar{height:10px;background:#0004;border-radius:9px;overflow:hidden;margin:2px 0 8px}.bar i{display:block;height:100%;background:#ffe6a8}
+.box{background:var(--card);border-radius:12px;padding:4px 12px 10px}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0;max-width:100%}
+input,select{width:100%;font-size:16px}
+label{display:block;font-size:13px;color:var(--sub);margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{cursor:pointer}.go{width:100%;background:var(--or);color:var(--bg);border:0;font-weight:700;margin-top:10px}
+.x{font-size:12px;padding:4px 8px}
+small{color:var(--sub)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;padding:14px 0}
+nav button.on{color:var(--or);font-weight:700;box-shadow:inset 0 3px var(--or)}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>可米理財小管家</h1></div>
+<div class="top" style="margin-top:8px"><button id="prev" aria-label="上個月">‹</button><b id="mon"></b><button id="next" aria-label="下個月">›</button></div>
+
+<section id="t0">
+<div class="hero" id="hero"></div>
+<h2>記一筆</h2>
+<form class="box" id="add">
+<div class="two"><div><label>金額</label><input name="amt" type="number" inputmode="decimal" min="0.01" step="any" required></div><div><label>幣別</label><select name="cur"><option value="JPY">日幣 ¥</option><option value="TWD">台幣 NT$</option></select></div>
+<div><label>類別</label><select name="grp"></select></div><div><label>標籤</label><select name="tag"></select></div></div>
+<label>品項或備註</label><input name="note" placeholder="角色名、代購對象…">
+<label>日期</label><input name="date" type="date" required>
+<button class="go">記下來</button>
+</form>
+<h2>本月明細</h2><div class="box" id="list"></div>
+<h2>標籤統計</h2><div class="box" id="stats"></div>
+<button class="go" id="copy">複製本月明細</button><textarea id="out" hidden rows="8" style="width:100%"></textarea>
+<h2>每月固定支出</h2><div class="box"><div id="fixed"></div>
+<form id="fadd"><div class="two" style="margin-top:8px"><input name="n" placeholder="名稱" required><input name="v" type="number" min="0" step="any" placeholder="金額" required></div><label>幣別</label><select name="cur"><option value="TWD">台幣 NT$</option><option value="JPY">日幣 ¥</option></select><label>從哪裡扣</label><select name="acc"><option>先扣</option><option>中信</option><option>聯邦</option></select><button class="go">新增固定支出</button></form></div>
+<h2>預算與匯率</h2>
+<form class="box" id="set"><div class="two"><div><label>日常現金 ¥</label><input name="d" type="number" min="0" required></div><div><label>購物/娛樂 ¥</label><input name="f" type="number" min="0" required></div></div><label>匯率（1 日圓 = NT$）</label><input name="r" type="number" step="0.0001" min="0.0001" required><button class="go">儲存設定</button><small id="saved"></small></form>
+</section>
+
+<section id="t1" hidden>
+<h2>24 號發薪分配</h2>
+<form class="box" id="pay"><label>本月可分配金額 NT$</label><input name="inc" type="number"><div class="two"><div><label>生活費日幣現金（NT$ 等值）</label><input name="cash" type="number"></div><div><label>中信還卡費</label><input name="c" type="number"></div></div><label>聯邦娛樂</label><input name="fun" type="number"></form>
+<div id="plan"></div>
+<h2>23 號餘額結算</h2>
+<div class="box"><label>目前餘額 NT$</label><input id="bal" type="number" value="3200"><div id="split"></div></div>
+</section>
+
+<section id="t2" hidden>
+<h2>新增代購</h2>
+<form class="box" id="proxy"><label>方向</label><select name="type"><option value="out">我幫朋友代購（我先墊）</option><option value="in">請台灣朋友代購</option></select>
+<div class="two"><div><label>朋友</label><input name="who" required></div><div><label>品項</label><input name="item" required></div><div><label>金額</label><input name="amt" type="number" step="any" min="0.01" required></div><div><label>幣別</label><select name="cur"><option value="JPY">日幣 ¥</option><option value="TWD">台幣 NT$</option></select></div></div>
+<label>日期</label><input name="date" type="date" required>
+<label><input type="checkbox" name="show" style="width:auto"> 顯示在總覽明細（不扣預算）</label><button class="go">新增代購</button></form>
+<div id="pl"></div>
+</section>
+</main>
+<nav><button data-t="0" class="on">總覽記帳</button><button data-t="1">發薪分配</button><button data-t="2">代購帳本</button></nav>
+
+<script>
+const KEY='komi-v1',CATS={'日常現金':['食材','點心','日用品','運費','其他'],'購物/娛樂':['公仔','娃娃','立牌','書套','同人本','其他'],'旅行':['交通','飲食','購物','住宿','其他']};
+let S={rate:.21,bud:{},tx:[],px:[],fixed:[['學貸',1800,'先扣'],['轉匯費',800,'先扣'],['中信固定扣款',1000,'中信'],['聯邦固定扣款',5000,'聯邦']],pay:{inc:30000,cash:10000,c:4000,fun:1600}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const $=s=>document.querySelector(s),today=new Date().toLocaleDateString('sv');
+let M=today.slice(0,7);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('#saved').textContent='這個瀏覽器無法儲存資料'}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const n=v=>Math.round(v).toLocaleString('en-US'),yen=v=>'¥'+n(v),nt=v=>'NT$'+n(v);
+const both=y=>`${yen(y)} <small>約 ${nt(y*S.rate)}</small>`;
+const fixNT=x=>x[3]=='JPY'?x[1]*S.rate:x[1];
+const toY=(a,c)=>c=='JPY'?a:a/S.rate,orig=x=>(x.cur=='JPY'?yen:nt)(x.amt);
+const budget=()=>{const k=Object.keys(S.bud).filter(k=>k<=M).sort().pop();return S.bud[k]||{d:47600,f:7600}};
+const inM=a=>a.filter(x=>x.date.startsWith(M)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+const del=(k,id)=>`<button type="button" class="x" data-del="${k}" data-id="${id}">刪除</button>`;
+const line=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+const rows=()=>inM(S.tx).map(x=>({...x,k:'tx',label:`${x.grp}・${x.tag}`})).concat(inM(S.px).filter(x=>x.show).map(x=>({...x,k:'px',label:'代購（不扣預算）',note:x.who+' '+x.item}))).sort((a,b)=>b.date.localeCompare(a.date));
+
+function render(){
+ const b=budget(),t=inM(S.tx),sum=g=>t.filter(x=>x.grp==g).reduce((s,x)=>s+x.y,0);
+ const d=sum('日常現金'),f=sum('購物/娛樂'),left=b.d+b.f-d-f;
+ $('#mon').textContent=M.replace('-',' 年 ')+' 月';
+ const bar=(name,u,total)=>`<div>${name}　剩 ${yen(total-u)} / ${nt((total-u)*S.rate)}${u>total?'（超支）':''}</div><div class="bar"><i style="width:${total?Math.min(100,u/total*100):0}%"></i></div>`;
+ $('#hero').innerHTML=`本月剩餘額度<b>${yen(left)}</b>約 ${nt(left*S.rate)}<br>總預算 ${yen(b.d+b.f)}<hr style="opacity:.4">${bar('日常現金',d,b.d)}${bar('購物/娛樂',f,b.f)}<small style="color:#fff">進度條顯示已花比例</small>`;
+ $('#list').innerHTML=rows().map(x=>`<div class="row"><span>${esc(x.note||x.tag||'')}<br><small>${x.date.slice(5)} ${x.label}</small></span><b>${orig(x)}</b>${del(x.k,x.id)}</div>`).join('')||'<p>這個月還沒有紀錄，從上面記第一筆吧。</p>';
+ const st={};t.forEach(x=>{const k=x.grp+'・'+x.tag;st[k]=(st[k]||0)+x.y});
+ $('#stats').innerHTML=Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([k,v])=>line(k,both(v))).join('')||'<p>尚無統計</p>';
+ $('#fixed').innerHTML=S.fixed.map(([name,v,acc,cur],i)=>`<div class="row"><span>${esc(name)} <small>${acc}</small></span><small>${cur=='JPY'?'¥':'NT$'}</small><input type="number" min="0" style="width:90px" value="${v}" data-fix="${i}" aria-label="金額">${del('fixed',i)}</div>`).join('')+line('合計',nt(S.fixed.reduce((s,x)=>s+fixNT(x),0)));
+ const s=$('#set');s.d.value=b.d;s.f.value=b.f;s.r.value=S.rate;
+ const list=inM(S.px);
+ $('#pl').innerHTML=[['out','朋友要還我'],['in','請台灣朋友代購']].map(([type,title])=>{const a=list.filter(x=>x.type==type),open=a.filter(x=>!x.done).reduce((s,x)=>s+toY(x.amt,x.cur),0);return `<h2>${title}</h2><div class="box">${line('本月未結清',both(open))}${a.map(x=>`<div class="row"><span>${esc(x.who)}：${esc(x.item)}<br><small>${x.date.slice(5)} ${orig(x)}</small></span><button class="x" data-done="${x.id}">${x.done?'已結清 ✓':'未結清'}</button>${del('px',x.id)}</div>`).join('')}</div>`}).join('');
+ plan();
+}
+function plan(){
+ const p=S.pay,base=Math.min(p.inc,30000),extra=Math.max(0,p.inc-30000);
+ const fx=a=>S.fixed.filter(x=>x[2]==a).map(x=>[x[0],fixNT(x)]),tot=a=>fx(a).reduce((s,x)=>s+x[1],0);
+ const rest=base-p.cash-tot('先扣'),a=rest/3,b=rest*2/3;
+ const block=(title,items)=>`<h2>${title}</h2><div class="box">${items.map(([k,v])=>line(esc(k),v<0?'不足 '+nt(-v):nt(v))).join('')}</div>`;
+ $('#plan').innerHTML=block('先扣',[['生活費日幣現金',p.cash],...fx('先扣')])+block(`中信 1/3：${nt(a)}`,[...fx('中信'),['還卡費',p.c],['備用',a-tot('中信')-p.c]])+block(`聯邦 2/3：${nt(b)}`,[...fx('聯邦'),['娛樂',p.fun],['還卡費',b-tot('聯邦')-p.fun]])+(extra?block('超過 NT$30,000 的部分',[['加碼還款',extra/2],['加碼娛樂／購物',extra/2]]):'')+(p.inc<30000?'<p>低於最低分配基準 NT$30,000。</p>':'');
+ const v=Math.max(0,+$('#bal').value),u=Math.floor(v/3000)*1000;
+ $('#split').innerHTML=line('還款',nt(u))+line('娛樂',nt(u))+line('存錢筒',nt(v-2*u));
+}
+const nextId=()=>Date.now();
+const grp=$('#add').grp,tags=()=>$('#add').tag.innerHTML=CATS[grp.value].map(t=>`<option>${t}</option>`).join('');
+grp.innerHTML=Object.keys(CATS).map(t=>`<option>${t}</option>`).join('');grp.onchange=tags;tags();
+$('#add').date.value=$('#proxy').date.value=today;
+const done=()=>{save();render()};
+$('#add').onsubmit=e=>{e.preventDefault();const f=e.target,a=+f.amt.value;S.tx.push({id:nextId(),amt:a,cur:f.cur.value,y:toY(a,f.cur.value),grp:grp.value,tag:f.tag.value,note:f.note.value,date:f.date.value});M=f.date.value.slice(0,7);f.amt.value=f.note.value='';done()};
+$('#proxy').onsubmit=e=>{e.preventDefault();const f=e.target;S.px.push({id:nextId(),type:f.type.value,who:f.who.value,item:f.item.value,amt:+f.amt.value,cur:f.cur.value,date:f.date.value,show:f.show.checked});M=f.date.value.slice(0,7);f.item.value=f.amt.value='';done()};
+$('#fadd').onsubmit=e=>{e.preventDefault();const f=e.target;S.fixed.push([f.n.value,+f.v.value,f.acc.value,f.cur.value]);f.reset();done()};
+$('#set').onsubmit=e=>{e.preventDefault();const f=e.target;S.bud[M]={d:+f.d.value,f:+f.f.value};S.rate=+f.r.value;$('#saved').textContent='已儲存';done()};
+for(const k in S.pay)$('#pay')[k].value=S.pay[k];
+$('#pay').oninput=e=>{S.pay[e.target.name]=+e.target.value;save();plan()};
+$('#bal').oninput=plan;
+document.onchange=e=>{const i=e.target.dataset.fix;if(i!=null){S.fixed[i][1]=+e.target.value;done()}};
+document.onclick=e=>{const c=e.target.closest('button');if(!c)return;const D=c.dataset;
+ if(D.t!=null){[0,1,2].forEach(i=>$('#t'+i).hidden=i!=D.t);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==c));scrollTo(0,0)}
+ if(D.done){const x=S.px.find(x=>x.id==D.done);x.done=!x.done;done()}
+ if(D.del){if(!D.sure){D.sure=1;c.textContent='確定刪除？';return}
+  if(D.del=='fixed')S.fixed.splice(+D.id,1);else S[D.del]=S[D.del].filter(x=>x.id!=D.id);done()}
+ if(c.id=='prev'||c.id=='next'){const [y,m]=M.split('-').map(Number);M=new Date(y,m-1+(c.id=='next'?1:-1),15).toLocaleDateString('sv').slice(0,7);done()}
+ if(c.id=='copy'){const text=`${M} 消費明細\n`+rows().map(x=>`${x.date.slice(5)} ${x.label} ${x.note} ${orig(x)}`).join('\n');
+  const show=()=>{const o=$('#out');o.hidden=false;o.value=text;o.select()};
+  try{navigator.clipboard.writeText(text).then(()=>c.textContent='已複製',show)}catch(err){show()}}
+};
+render();
+</script>
+</body>
+</html>
